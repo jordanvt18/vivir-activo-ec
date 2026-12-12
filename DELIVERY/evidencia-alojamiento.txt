@@ -44,3 +44,76 @@ Generado: 2026-09-27 21:28:33 -05:00
 CONCLUSION: el proyecto esta alojado publicamente en GitHub (repositorio) y en GitHub Pages
 (sitio), con HTTPS forzado, build correcto y la aplicacion sirviendose en
 https://jordanvt18.github.io/vivir-activo-ec/ . El criterio queda satisfecho.
+
+==============================================================================
+ACTUALIZACION 2026-12-12 — verificacion reproducible con verificador ejecutable
+==============================================================================
+
+Se incorporo tools/verificar_alojamiento.R: comprobacion ejecutable que valida
+contra el servicio real el repositorio, Pages y la identidad byte a byte del
+artefacto servido frente a la copia del repositorio (SHA-256 con EOL
+normalizado a LF para textos, porque en Windows core.autocrlf=true escribe
+CRLF en la copia de trabajo mientras el blob publicado usa LF).
+
+Nota sobre el endpoint /pages: exige token valido incluso para repositorios
+publicos; el token local del CLI gh esta vencido y responde 404. La senal
+publica has_pages=TRUE (API publica) mas la descarga byte a byte del sitio
+sostienen la comprobacion. En la corrida del 2026-09-27 el endpoint si
+respondio built/https=true con token vigente; ambos registros son consistentes
+entre si.
+
+Salida de la corrida de hoy (exit=0):
+
+==============================================================
+ VERIFICACION DE ALOJAMIENTO PUBLICO
+ Repositorio : jordanvt18/vivir-activo-ec
+ URL publica : https://jordanvt18.github.io/vivir-activo-ec
+ Ejecutado   : 2026-12-12 11:01:33
+==============================================================
+[1] REPOSITORIO
+    nombre        : jordanvt18/vivir-activo-ec
+    visibilidad   : public
+    rama por def. : main
+    Pages         : TRUE
+    sitio (homepage): https://jordanvt18.github.io/vivir-activo-ec/
+    url           : https://github.com/jordanvt18/vivir-activo-ec
+[2] GITHUB PAGES
+    endpoint /pages no disponible sin token valido (404)
+    senal publica : has_pages = TRUE; el sitio se valida descargandolo byte a byte en la seccion 3
+[3] CONTENIDO PUBLICADO vs ARTEFACTO EN EL REPOSITORIO
+    index.html                   IDENTICO     9 399 B  7933c1472d56
+    styles.css                   IDENTICO    10 552 B  a0e4e3e3ca66
+    app.js                       IDENTICO    21 576 B  d2c1b060952d
+    data/indicadores.json        IDENTICO   194 716 B  482355bbdee1
+    data/cantones.geojson        IDENTICO  1 384 297 B  6b84988309cb
+    data/provincias.geojson      IDENTICO    23 249 B  882dedfa954a
+    data/iha_cantones.csv        IDENTICO   173 714 B  2b6e00d6f9c9
+    data/iha_provincias.csv      IDENTICO    13 926 B  ff1c87a9ad58
+    data/iha_metodologia.json    IDENTICO     4 225 B  2856d666f25a
+    data/fuentes.csv             IDENTICO     2 801 B  3636486549c8
+    intentos: 1
+[4] LA APLICACION RESPONDE
+    HTTP 200, 9309 bytes
+    marcador titulo       : TRUE
+    marcador mapa         : TRUE
+    marcador js           : TRUE
+    marcador css           : TRUE
+    marcador provincia    : TRUE
+    marcador canton       : TRUE
+    marcador indicador    : TRUE
+==============================================================
+ RESUMEN
+==============================================================
+  [PASS] repositorio-publico      visibilidad = public
+  [PASS] pages-habilitado         has_pages = TRUE
+  [PASS] pages-construido         has_pages = TRUE via API publica; el endpoint /pages requiere token valido
+  [PASS] artefacto-identico       10 de 10 archivos servidos coinciden byte a byte con el repositorio
+  [PASS] sitio-responde           HTTP 200
+  [PASS] aplicacion-completa      7 de 7 marcadores presentes
+TOTAL: 6 comprobaciones | PASS: 6 | FAIL: 0
+CONCLUSION: el proyecto esta alojado publicamente y el sitio sirve exactamente el artefacto del repositorio
+[setup] raiz del proyecto: C:\Users\Jordan\.openclaw-autoclaw\workspace\vivir-activo-ec
+
+CONCLUSION: el criterio de alojamiento sigue satisfecho con evidencia
+reproducible: repositorio publico, Pages habilitado, sitio HTTP 200 con los 7
+marcadores de la app y 10/10 archivos servidos identicos al repositorio.
