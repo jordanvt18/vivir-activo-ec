@@ -157,7 +157,7 @@ archivos publicados existen y no están vacíos, que los JSON están bien formad
 (24 provincias, 221 cantones, 22 indicadores y 221 features con claves DPA), que
 `index.html` conserva idioma, codificación, descripción y metas sociales, y que
 `app.js` no reintroduce el clon profundo del geojson. La suite R completa se
-ejecuta en local (`Rscript run_all.r`).
+ejecuta en local (`Rscript run_all.R`).
 
 ## Privacidad
 
