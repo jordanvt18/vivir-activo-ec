@@ -169,8 +169,25 @@ file.copy(P("data","processed","iha_cantones.csv"),  file.path(DIR_WEB_DATA, "ih
 file.copy(P("data","processed","iha_provincias.csv"),file.path(DIR_WEB_DATA, "iha_provincias.csv"),overwrite = TRUE)
 file.copy(P("data","processed","iha_metodologia.json"), file.path(DIR_WEB_DATA, "iha_metodologia.json"), overwrite = TRUE)
 file.copy(P("data","processed","fuentes.csv"),       file.path(DIR_WEB_DATA, "fuentes.csv"),        overwrite = TRUE)
-# Copia descargable del geojson de cantones con el nombre que usa la app
-file.copy(P("data","processed","cantons.geojson"),   file.path(DIR_WEB_DATA, "cantones.geojson"),   overwrite = TRUE)
+# --- Compactar los geojson servidos ---------------------------------------
+# st_write (GDAL) serializa con espacios y las areas con precision completa;
+# esos bytes no aportan nada a la web. Se reescriben compactos y con las
+# propiedades numericas redondeadas a 4 decimales. Las coordenadas ya estan
+# a <=4 decimales tras la simplificacion geografica del paso 02, por lo que
+# toJSON con digits=NA las escribe sin perdida alguna.
+minificar_geojson <- function(ruta) {
+  g <- jsonlite::fromJSON(ruta, simplifyVector = FALSE)
+  for (i in seq_along(g$features)) {
+    for (k in names(g$features[[i]]$properties)) {
+      v <- g$features[[i]]$properties[[k]]
+      if (is.numeric(v)) g$features[[i]]$properties[[k]] <- round(v, 4)
+    }
+  }
+  writeLines(jsonlite::toJSON(g, auto_unbox = TRUE, pretty = FALSE, digits = NA),
+             ruta, useBytes = TRUE)
+}
+minificar_geojson(file.path(DIR_WEB_DATA, "cantones.geojson"))
+minificar_geojson(file.path(DIR_WEB_DATA, "provincias.geojson"))
 
 message(sprintf("[web] indicadores.json: %.2f MB", file.info(file.path(DIR_WEB_DATA,"indicadores.json"))$size/1024^2))
 message(sprintf("[web] cantones.geojson:  %.2f MB", file.info(file.path(DIR_WEB_DATA,"cantones.geojson"))$size/1024^2))

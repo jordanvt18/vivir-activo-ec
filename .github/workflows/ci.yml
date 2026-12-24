@@ -1,0 +1,24 @@
+# CI ligera de Vivir Activo EC.
+#
+# La suite R completa (descarga, cálculo del índice y verificaciones de datos) se
+# ejecuta en local: `Rscript run_all.r` recorre el pipeline y termina con código
+# de salida distinto de cero si algo falla, así que no se duplica aquí. Esta CI
+# valida el artefacto web publicado: sintaxis de app.js y paquete de datos.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node --check web/app.js
+      - run: node tools/ci_web.js

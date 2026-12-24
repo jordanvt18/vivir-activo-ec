@@ -3,6 +3,7 @@
 **¿Dónde es más fácil vivir una vida cotidiana activa en Ecuador?** Un índice por cantón
 construido con datos abiertos, un mapa interactivo y toda la metodología auditable.
 
+[![CI](https://github.com/jordanvt18/vivir-activo-ec/actions/workflows/ci.yml/badge.svg)](https://github.com/jordanvt18/vivir-activo-ec/actions/workflows/ci.yml)
 [![Verificación](https://img.shields.io/badge/verificaciones-14%2F14%20PASS-7d8f69)](#verificación)
 [![Cobertura](https://img.shields.io/badge/cobertura-221%20cantones%20%2F%2024%20provincias-1e3a5f)](#qué-contiene)
 [![Datos personales](https://img.shields.io/badge/datos%20personales-ninguno-c99a63)](#privacidad)
@@ -147,6 +148,17 @@ con **14 verificaciones**, todas en PASS en el corte publicado:
 
 Más **41 aserciones unitarias** en `tests/` (`testthat`).
 
+### Integración continua
+
+En cada `push` y `pull_request` sobre `main`, GitHub Actions ejecuta
+[`tools/ci_web.js`](tools/ci_web.js) junto a `node --check web/app.js`
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): comprueba que los nueve
+archivos publicados existen y no están vacíos, que los JSON están bien formados
+(24 provincias, 221 cantones, 22 indicadores y 221 features con claves DPA), que
+`index.html` conserva idioma, codificación, descripción y metas sociales, y que
+`app.js` no reintroduce el clon profundo del geojson. La suite R completa se
+ejecuta en local (`Rscript run_all.r`).
+
 ## Privacidad
 
 No hay datos personales, ni rastreo, ni niveles inferiores al cantón. Todos los insumos son
@@ -165,6 +177,11 @@ Mide **oportunidad de vida activa y acceso**, no calidad de vida completa: no ev
 empleo, seguridad ni calidad real de los servicios, y OpenStreetMap refleja lo que está **mapeado**,
 no necesariamente lo que existe. Es una herramienta de exploración de datos abiertos, **no una
 asesoría inmobiliaria, legal ni financiera**.
+
+## Autor
+
+Construido y mantenido por [Jordan](https://github.com/jordanvt18) ·
+[LinkedIn](https://www.linkedin.com/in/jordanvillontorres).
 
 ---
 
