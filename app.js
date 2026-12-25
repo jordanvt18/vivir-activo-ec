@@ -4,7 +4,9 @@
    Sin dependencias más allá de Leaflet. Datos: ./data/*.json|geojson
    --------------------------------------------------------------------------- */
 
-const RAMP = ['#f8f4ec', '#ecdfc6', '#dcbf95', '#c99a63', '#a9723f', '#7d4a2a', '#46281a'];
+const RAMP = ['#f0e5cf', '#ecdfc6', '#dcbf95', '#c99a63', '#a9723f', '#7d4a2a', '#46281a'];
+// Rampa única: el CSS (barra de escala) lee esta lista vía var(--rampa).
+document.documentElement.style.setProperty('--rampa', RAMP.join(','));
 const COL_SIN_DATO = '#b9b3a8';
 const COL_BORDE = '#fffdf9';
 
@@ -73,12 +75,14 @@ Promise.all([
   estado.porDpa = new Map(meta.cantones.map(c => [c.dpa, c]));
   inicializar(meta, geoCant, geoProv);
 }).catch(err => {
+  document.getElementById('cargando')?.remove();
   document.getElementById('mapa').innerHTML =
     `<div style="padding:22px;font-family:inherit">No se pudieron cargar los datos (${err}). ` +
     `Revisa que existan ./data/indicadores.json, ./data/cantones.geojson y ./data/provincias.geojson.</div>`;
 });
 
 function inicializar(meta, geoCant, geoProv) {
+  document.getElementById('cargando')?.remove();
   // Encabezado y pie
   if (meta.version_iha) document.querySelector('.chip-acento').textContent = meta.version_iha;
   document.querySelectorAll('.chip')[1].textContent =
@@ -137,8 +141,31 @@ function inicializar(meta, geoCant, geoProv) {
   document.getElementById('btn-csv').addEventListener('click', descargarCSV);
 
   document.querySelectorAll('.plegable').forEach(h => {
-    h.addEventListener('click', () => h.closest('.colapsable').classList.toggle('cerrado'));
+    h.setAttribute('role', 'button');
+    h.setAttribute('tabindex', '0');
+    const sync = () => h.setAttribute('aria-expanded',
+      String(!h.closest('.colapsable').classList.contains('cerrado')));
+    h.addEventListener('click', () => { h.closest('.colapsable').classList.toggle('cerrado'); sync(); });
+    h.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+    });
+    sync();
   });
+
+  // Deep-linking: restaurar provincia/cantón/indicador desde la querystring.
+  const q = new URLSearchParams(location.search);
+  estado.provincia = q.get('provincia') || '';
+  estado.canton = q.get('canton') || '';
+  if (!meta.provincias.some(p => p.dpa === estado.provincia)) estado.provincia = '';
+  selProv.value = estado.provincia;
+  estado.indicador = q.get('indicador') || 'IHA';
+  if (!meta.indicadores.some(i => i.id === estado.indicador)) estado.indicador = 'IHA';
+  selInd.value = estado.indicador;
+
+  // Móvil: plegar las tarjetas informativas para que el mapa suba.
+  if (matchMedia('(max-width: 1000px)').matches) {
+    document.querySelectorAll('#tarjeta-como, #tarjeta-limites').forEach(t => t.classList.add('cerrado'));
+  }
 
   pintarFuentes(meta.fuentes || []);
   reconstruirCantones();
@@ -220,6 +247,14 @@ function metaIndicador() {
 function refrescar() {
   const ind = metaIndicador();
   const lista = visibles();
+
+  // Pista dinámica del filtro: refleja la selección activa.
+  const focoPista = estado.canton ? (estado.porDpa.get(estado.canton) || null) : null;
+  document.getElementById('pista-filtro').textContent = focoPista
+    ? `Cantón de ${focoPista.nombre} · provincia de ${focoPista.prov_nombre}.`
+    : estado.provincia
+      ? `Provincia de ${nombreProvincia(estado.provincia)} · ${lista.length} cantones.`
+      : 'Estás viendo todo el Ecuador.';
   const valores = lista.map(c => c.v[ind.id]).filter(v => v !== null && v !== undefined && isFinite(v));
   const min = valores.length ? Math.min(...valores) : 0;
   const max = valores.length ? Math.max(...valores) : 1;
@@ -233,12 +268,12 @@ function refrescar() {
     return colorInterp((v - min) / rango);
   };
 
-  // Capa
+  // Capa: sin clon profundo del geojson (1,4 MB por cada clic de filtro).
+  // Se filtra por referencia y se mutan _color/_tooltip: refrescar() es su único escritor.
   const dpasVisibles = new Set(lista.map(c => c.dpa));
   capaCantones.clearLayers();
-  const gj = JSON.parse(JSON.stringify(estado.geoCant));
-  gj.features = gj.features.filter(f => dpasVisibles.has(f.properties.dpa_canton));
-  gj.features.forEach(f => {
+  const feats = estado.geoCant.features.filter(f => dpasVisibles.has(f.properties.dpa_canton));
+  feats.forEach(f => {
     f.properties._color = colorDe(f.properties.dpa_canton);
     const c = estado.porDpa.get(f.properties.dpa_canton);
     const v = c ? c.v[ind.id] : null;
@@ -247,7 +282,7 @@ function refrescar() {
       `${ind.label}: <b>${fmt(v, ind)}</b>` +
       (c && c.v.IHA !== null ? `<br/>IHA: <b>${c.v.IHA.toFixed(1)}</b> · puesto ${c.rank}` : '');
   });
-  capaCantones.addData(gj);
+  capaCantones.addData({ type: 'FeatureCollection', features: feats });
   capaCantones.eachLayer(l => { l.bindTooltip(l.feature.properties._tooltip, { sticky: true }); });
 
   // Leyenda
@@ -267,9 +302,7 @@ function refrescar() {
     }
   }
 
-  // Escala del panel
-  document.getElementById('escala-barra').style.background =
-    `linear-gradient(90deg, ${RAMP.join(',')})`;
+  // Escala del panel (la barra pinta el gradiente desde CSS con var(--rampa))
   document.getElementById('escala-min').textContent = valores.length ? fmtCorto(min, ind) : '—';
   document.getElementById('escala-max').textContent = valores.length ? fmtCorto(max, ind) : '—';
   document.getElementById('escala-titulo').textContent = valores.length
@@ -294,6 +327,14 @@ function refrescar() {
   pintarFicha(lista, ind);
   pintarDetalle(estado.canton);
   pintarTabla();
+
+  // Deep-linking: el estado de la selección vive en la querystring
+  // (replaceState no ensucia el historial).
+  const p = new URLSearchParams();
+  if (estado.provincia) p.set('provincia', estado.provincia);
+  if (estado.canton) p.set('canton', estado.canton);
+  if (estado.indicador !== 'IHA') p.set('indicador', estado.indicador);
+  history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
 }
 
 /* ------------------------------ ficha ----------------------------------- */
@@ -419,21 +460,43 @@ function pintarTabla() {
   const thead = document.getElementById('tabla-cabeceras');
   thead.innerHTML = COLUMNAS.map(c => {
     const flecha = estado.orden.campo === c.campo ? (estado.orden.asc ? ' ▲' : ' ▼') : '';
-    return `<th data-campo="${c.campo}" class="${['nombre','prov_nombre','estado'].includes(c.campo) ? '' : 'num'}">${c.titulo}${flecha}</th>`;
+    const dir = estado.orden.campo === c.campo ? (estado.orden.asc ? 'ascending' : 'descending') : 'none';
+    return `<th tabindex="0" data-campo="${c.campo}" aria-sort="${dir}" class="${['nombre','prov_nombre','estado'].includes(c.campo) ? '' : 'num'}">${c.titulo}${flecha}</th>`;
   }).join('');
-  thead.querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
-    const campo = th.dataset.campo;
-    estado.orden.asc = estado.orden.campo === campo ? !estado.orden.asc : false;
-    estado.orden.campo = campo;
-    pintarTabla();
-  }));
+  thead.querySelectorAll('th').forEach(th => {
+    th.addEventListener('click', () => {
+      const campo = th.dataset.campo;
+      estado.orden.asc = estado.orden.campo === campo ? !estado.orden.asc : false;
+      estado.orden.campo = campo;
+      pintarTabla();
+      // Devolver el foco al th re-renderizado tras ordenar.
+      document.querySelector(`#tabla th[data-campo="${campo}"]`)?.focus();
+    });
+    th.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); th.click(); }
+    });
+  });
 
   const filas = filasVisibles();
   const tbody = document.getElementById('tabla-cuerpo');
+
+  // Estado vacío (búsqueda sin resultados): mensaje fuera del tbody, con
+  // textContent para no inyectar el texto del usuario en innerHTML.
+  const avisoVacio = document.getElementById('tabla-vacio');
+  if (!filas.length) {
+    tbody.innerHTML = '';
+    avisoVacio.textContent = estado.buscar
+      ? `Sin resultados para «${estado.buscar}». Prueba otro nombre o limpia la búsqueda.`
+      : 'Sin cantones que mostrar con la selección actual.';
+    avisoVacio.hidden = false;
+  } else {
+    avisoVacio.hidden = true;
+  }
+
   tbody.innerHTML = filas.map(f => {
     const cel = (v, fmtFn) => `<td class="num">${fmtFn(v)}</td>`;
     const num = v => v === null || v === undefined ? '<span class="sin-dato">sin datos</span>' : v.toFixed(1).replace('.', ',');
-    return `<tr data-dpa="${f.dpa}" class="${estado.canton === f.dpa ? 'activa' : ''}">` +
+    return `<tr tabindex="0" data-dpa="${f.dpa}" class="${estado.canton === f.dpa ? 'activa' : ''}">` +
       `<td>${f.nombre}</td><td>${f.prov_nombre}</td>` +
       cel(f.IHA, num) +
       `<td><span class="punto-estado ${COLOR_ESTADO[f.estado]}"></span>${TEXTO_ESTADO[f.estado]}</td>` +
@@ -442,12 +505,19 @@ function pintarTabla() {
       `<td class="num">${f.rank ?? '<span class="sin-dato">—</span>'}</td></tr>`;
   }).join('');
 
-  tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => {
-    const dpa = tr.dataset.dpa;
-    estado.canton = estado.canton === dpa ? '' : dpa;
-    document.getElementById('sel-canton').value = estado.canton;
-    refrescar();
-  }));
+  tbody.querySelectorAll('tr').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const dpa = tr.dataset.dpa;
+      estado.canton = estado.canton === dpa ? '' : dpa;
+      document.getElementById('sel-canton').value = estado.canton;
+      refrescar();
+      // Devolver el foco a la fila re-renderizada (navegación por teclado).
+      document.querySelector(`#tabla-cuerpo tr[data-dpa="${dpa}"]`)?.focus();
+    });
+    tr.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tr.click(); }
+    });
+  });
 
   const ind = metaIndicador();
   document.getElementById('tabla-titulo').textContent =

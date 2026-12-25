@@ -10,6 +10,27 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <link rel="stylesheet" href="./styles.css" />
+<link rel="canonical" href="https://jordanvt18.github.io/vivir-activo-ec/" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14.5' fill='%23fffdf9' stroke='%231e3a5f' stroke-width='2'/%3E%3Cpath d='M6 20 L12 11 L17 17 L21 12 L26 19' fill='none' stroke='%23a9723f' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='11' r='2' fill='%237d8f69'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#f8f4ec" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Vivir Activo EC" />
+<meta property="og:title" content="Vivir Activo EC — ¿Dónde vivir en Ecuador?" />
+<meta property="og:description" content="Índice de Habitabilidad Activa de 221 cantones: mapa interactivo con 22 indicadores de movilidad, deporte, naturaleza y acceso a servicios. Datos abiertos." />
+<meta property="og:url" content="https://jordanvt18.github.io/vivir-activo-ec/" />
+<meta property="og:image" content="https://jordanvt18.github.io/vivir-activo-ec/og-cover.png" />
+<meta property="og:locale" content="es_EC" />
+<meta name="twitter:card" content="summary_large_image" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Dataset",
+ "name":"Índice de Habitabilidad Activa (IHA) de Ecuador",
+ "description":"Índice compuesto 0-100 que mide la oportunidad de vida activa en los 221 cantones de Ecuador: movilidad activa, deporte, naturaleza, acceso a salud y educación, servicios y contexto socioeconómico.",
+ "url":"https://jordanvt18.github.io/vivir-activo-ec/",
+ "creator":{"@type":"Person","name":"Jordan","url":"https://github.com/jordanvt18"},
+ "license":"https://github.com/jordanvt18/vivir-activo-ec/blob/main/LICENSE",
+ "distribution":[{"@type":"DataDownload","encodingFormat":"text/csv",
+   "contentUrl":"https://jordanvt18.github.io/vivir-activo-ec/data/iha_cantones.csv"}]}
+</script>
 </head>
 <body>
 
@@ -38,6 +59,9 @@
 </header>
 
 <main class="diseno">
+
+  <div id="cargando" class="aviso" role="status" aria-live="polite">Cargando el índice…</div>
+  <noscript><p class="aviso">Este explorador necesita JavaScript. Los datos crudos están en <a href="./data/iha_cantones.csv">iha_cantones.csv</a>.</p></noscript>
 
   <!-- ------------------------- Panel lateral ------------------------- -->
   <aside class="lateral" id="lateral">
@@ -143,6 +167,7 @@
           <tbody id="tabla-cuerpo"></tbody>
         </table>
       </div>
+      <p class="vacio" id="tabla-vacio" role="status" hidden></p>
       <p class="pista" id="tabla-pie"></p>
     </section>
 
@@ -181,7 +206,9 @@
 <footer class="pie">
   <p>
     Proyecto de datos abiertos sobre <b>dónde vivir en Ecuador</b> desde la actividad y el entorno construido.
-    Contenido y análisis: <b>vivir-activo-ec</b>. Código y datos: <span id="pie-repo">repositorio</span>.
+    Un proyecto de <a href="https://github.com/jordanvt18"><b>Jordan</b></a> ·
+    <a href="https://www.linkedin.com/in/jordanvillontorres">LinkedIn</a>.
+    Código y datos: <span id="pie-repo">repositorio</span>.
   </p>
   <p class="pie-aviso">
     Uso de datos agregados exclusivamente. No se rastrea a ninguna persona ni se muestran datos identificables.
