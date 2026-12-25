@@ -1,0 +1,65 @@
+Warning messages:
+1: package 'httr2' was built under R version 4.4.2 
+2: package 'jsonlite' was built under R version 4.4.2 
+[setup] raiz del proyecto: C:\Users\Jordan\.openclaw-autoclaw\workspace\vivir-activo-ec
+Warning message:
+package 'sf' was built under R version 4.4.2 
+==============================================================
+ VERIFICACION DE ALOJAMIENTO PUBLICO
+ Repositorio : jordanvt18/vivir-activo-ec
+ URL publica : https://jordanvt18.github.io/vivir-activo-ec
+ Ejecutado   : 2026-12-25 18:56:22
+==============================================================
+
+[1] REPOSITORIO
+    nombre        : jordanvt18/vivir-activo-ec
+    visibilidad   : public
+    rama por def. : main
+    Pages         : TRUE
+    sitio (homepage): https://jordanvt18.github.io/vivir-activo-ec/
+    url           : https://github.com/jordanvt18/vivir-activo-ec
+
+[2] GITHUB PAGES
+    estado        : built
+    url publica   : https://jordanvt18.github.io/vivir-activo-ec/
+    origen        : rama 'gh-pages', ruta '/'
+    https forzado : TRUE
+    build         : built (commit dc8187207b)
+
+[3] CONTENIDO PUBLICADO vs ARTEFACTO EN EL REPOSITORIO
+    index.html                   IDENTICO    11 822 B  6b8ccfedc31f
+    styles.css                   IDENTICO    11 785 B  42ced9008616
+    app.js                       IDENTICO    25 163 B  e70bb6160c0d
+    data/indicadores.json        IDENTICO   194 716 B  482355bbdee1
+    data/cantones.geojson        IDENTICO  1 139 716 B  76f7db9fdfc4
+    data/provincias.geojson      IDENTICO    19 120 B  315a0c391a90
+    data/iha_cantones.csv        IDENTICO   173 714 B  2b6e00d6f9c9
+    data/iha_provincias.csv      IDENTICO    13 926 B  ff1c87a9ad58
+    data/iha_metodologia.json    IDENTICO     4 225 B  2856d666f25a
+    data/fuentes.csv             IDENTICO     2 801 B  3636486549c8
+
+    intentos: 1
+
+[4] LA APLICACION RESPONDE
+    HTTP 200, 11719 bytes
+    marcador titulo       : TRUE
+    marcador mapa         : TRUE
+    marcador js           : TRUE
+    marcador css          : TRUE
+    marcador provincia    : TRUE
+    marcador canton       : TRUE
+    marcador indicador    : TRUE
+
+==============================================================
+ RESUMEN
+==============================================================
+  [PASS] repositorio-publico      visibilidad = public
+  [PASS] pages-habilitado         has_pages = TRUE
+  [PASS] pages-construido         estado = built
+  [PASS] pages-https              https_enforced = TRUE
+  [PASS] artefacto-identico       10 de 10 archivos servidos coinciden byte a byte con el repositorio
+  [PASS] sitio-responde           HTTP 200
+  [PASS] aplicacion-completa      7 de 7 marcadores presentes
+
+TOTAL: 7 comprobaciones | PASS: 7 | FAIL: 0
+CONCLUSION: el proyecto esta alojado publicamente y el sitio sirve exactamente el artefacto del repositorio
