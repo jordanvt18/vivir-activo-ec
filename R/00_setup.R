@@ -14,6 +14,18 @@ suppressPackageStartupMessages({
   library(httr2)
 })
 
+# --- Workaround para el crash de 'cli' al salir en Windows 11 (r-lib/cli#375) ---
+# En Windows 11 builds 26xxx el finalizador del namespace 'cli' llama a
+# .Call(clic_unload) cuando el DLL ya fue descargado, y el proceso termina con
+# 0xC0000005 (codigo 139) aunque el script haya ido bien. Marcar la bandera
+# interna 'unloaded' evita esa llamada. Es inocuo en cualquier otra plataforma.
+local({
+  if (requireNamespace("cli", quietly = TRUE)) {
+    e <- tryCatch(get("clienv", envir = asNamespace("cli")), error = function(err) NULL)
+    if (is.environment(e)) assign("unloaded", TRUE, envir = e)
+  }
+})
+
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || all(is.na(a))) b else a
 
 find_root <- function() {
