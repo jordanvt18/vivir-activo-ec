@@ -1,8 +1,9 @@
 /* ---------------------------------------------------------------------------
    Vivir Activo EC — hoja de estilos
    Sistema: "cartografía cálida de datos" (crema, ocre, terracota, marrón)
-   con azul profundo de contraste. Portada editorial oscura, tarjetas limpias,
-   jerarquía tipográfica serif para titulares y sans para interfaz.
+   con azul profundo de contraste; el mapa usa una rampa azul tonal
+   Material 3 (Flutter) con base neutra. Portada editorial oscura, tarjetas
+   limpias, jerarquía tipográfica serif para titulares y sans para interfaz.
    --------------------------------------------------------------------------- */
 
 :root {
@@ -21,7 +22,7 @@
   --azul:         #1e3a5f;
   --azul-medio:   #16304f;
   --azul-noche:   #0d1d31;
-  --gris-dato:    #b9b3a8;
+  --gris-dato:    #b8bfc9;
   --borde:        #e6dcc8;
   --borde-fuerte: #d8c9ad;
   --sombra:       0 1px 2px rgba(70, 40, 26, .06), 0 10px 28px rgba(70, 40, 26, .07);
@@ -349,15 +350,16 @@ select:focus, input[type="search"]:focus { outline: none; border-color: var(--az
 #mapa {
   height: clamp(420px, 68vh, 760px); border-radius: var(--radio);
   border: 1px solid var(--borde); box-shadow: var(--sombra);
-  background: #e9e6de; overflow: hidden;
+  background: #e8e9eb; overflow: hidden;
   font-family: var(--sans);
 }
-.leaflet-container { border-radius: var(--radio); background: #e9e6de; font-family: var(--sans); }
+.leaflet-container { border-radius: var(--radio); background: #e8e9eb; font-family: var(--sans); }
 .leaflet-top, .leaflet-bottom { z-index: 800; }
-/* Tono cálido sobre el mapa base gris de Esri para integrarlo con la paleta */
-#mapa .leaflet-tile-pane { filter: sepia(.20) saturate(.9) brightness(1.02); }
+/* Mapa base neutro (Esri Light Gray) para que la rampa azul Material 3
+   destaque limpia, al estilo de un panel de Figma/Flutter. */
+#mapa .leaflet-tile-pane { filter: brightness(1.03); }
 /* Etiquetas de la capa Reference por encima de los polígonos, con halo suave */
-.leaflet-etiquetas-pane { opacity: .92; filter: drop-shadow(0 0 1px rgba(255, 253, 249, .95)) drop-shadow(0 0 1px rgba(255, 253, 249, .95)); }
+.leaflet-etiquetas-pane { opacity: .92; filter: drop-shadow(0 0 1px rgba(255, 255, 255, .95)) drop-shadow(0 0 1px rgba(255, 255, 255, .95)); }
 
 .mapa-controles { position: absolute; top: 12px; right: 12px; display: flex; gap: 8px; z-index: 700; }
 .leaflet-tooltip {
@@ -365,13 +367,13 @@ select:focus, input[type="search"]:focus { outline: none; border-color: var(--az
   color: var(--tinta); box-shadow: var(--sombra-alta); font-size: 13px; padding: 8px 10px;
   border-radius: 8px;
 }
-.leaflet-tooltip b { color: var(--teja-oscura); }
+.leaflet-tooltip b { color: #004095; }
 .leyenda {
   background: var(--crema-papel); padding: 10px 12px; border-radius: 10px;
   border: 1px solid var(--borde); box-shadow: var(--sombra); font-size: 11.5px;
   line-height: 1.4; max-width: 210px;
 }
-.leyenda-titulo { font-weight: 700; color: var(--teja-oscura); margin-bottom: 5px; font-size: 11.5px; }
+.leyenda-titulo { font-weight: 700; color: #004095; margin-bottom: 5px; font-size: 11.5px; }
 .leyenda-fila { display: flex; align-items: center; gap: 6px; }
 .leyenda-i { width: 15px; height: 10px; border: 1px solid rgba(0, 0, 0, .15); border-radius: 2px; }
 

@@ -4,11 +4,16 @@
    Sin dependencias más allá de Leaflet. Datos: ./data/*.json|geojson
    --------------------------------------------------------------------------- */
 
-const RAMP = ['#f0e5cf', '#ecdfc6', '#dcbf95', '#c99a63', '#a9723f', '#7d4a2a', '#46281a'];
+// Rampa secuencial azul de 7 pasos construida como paleta tonal de
+// Material Design 3 (el sistema de diseño de Flutter): tonos uniformes en
+// luminosidad (L* 93 -> 28) sobre un mismo matiz, del azul claro al
+// azul profundo. Se lee como un panel de Figma/Flutter: limpia, ordenada y
+// con contraste suficiente entre clases.
+const RAMP = ['#E4E9FF', '#C2CFFF', '#9CB5FF', '#719AFF', '#3F7DEE', '#0060C8', '#004095'];
 // Rampa única: el CSS (barra de escala) lee esta lista vía var(--rampa).
 document.documentElement.style.setProperty('--rampa', RAMP.join(','));
-const COL_SIN_DATO = '#b9b3a8';
-const COL_BORDE = '#fffdf9';
+const COL_SIN_DATO = '#B8BFC9';   // gris neutro frío (no un cero)
+const COL_BORDE = '#FFFFFF';      // separación limpia entre cantones
 
 const estado = {
   provincia: '',
@@ -338,7 +343,7 @@ function refrescar() {
     const c = estado.porDpa.get(f.properties.dpa_canton);
     const v = c ? c.v[ind.id] : null;
     f.properties._tooltip =
-      `<b>${f.properties.canton}</b><br/><span style="color:#7d4a2a">${f.properties.provincia}</span><br/>` +
+      `<b>${f.properties.canton}</b><br/><span style="color:#0060C8">${f.properties.provincia}</span><br/>` +
       `${ind.label}: <b>${fmt(v, ind)}</b>` +
       (c && c.v.IHA !== null ? `<br/>IHA: <b>${c.v.IHA.toFixed(1)}</b> · puesto ${c.rank}` : '');
   });
