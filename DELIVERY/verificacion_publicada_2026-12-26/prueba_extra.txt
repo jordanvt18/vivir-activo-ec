@@ -1,0 +1,5 @@
+PODIO: ["1CuencaAzuay86,2","2IbarraImbabura85,1","3MejíaPichincha79,7"]
+CLIC PODIO -> {"rot":"Cuenca · Azuay","prov":"01","canton":"0101","filas":1,"url":"?provincia=01&canton=0101"}
+CLIC RANKING D1 -> {"rot":"Cuenca · Azuay","prov":"01","canton":"0101","url":"?provincia=01&canton=0101"}
+CONTEO LISTAS -> {"iha":10,"d1":10,"d2":10,"pob":10,"mapa":24,"tilesRC":12}
+MOVIL -> {"cerradoComo":true,"cerradoLimites":true,"scrollW":390,"innerW":390,"tiles":12,"rot":"Promedio simple del país"}
