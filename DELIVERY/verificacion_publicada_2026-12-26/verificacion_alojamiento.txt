@@ -8,7 +8,7 @@ package 'sf' was built under R version 4.4.2
  VERIFICACION DE ALOJAMIENTO PUBLICO
  Repositorio : jordanvt18/vivir-activo-ec
  URL publica : https://jordanvt18.github.io/vivir-activo-ec
- Ejecutado   : 2026-12-25 19:39:56
+ Ejecutado   : 2026-12-25 19:55:33
 ==============================================================
 
 [1] REPOSITORIO
@@ -24,11 +24,11 @@ package 'sf' was built under R version 4.4.2
     url publica   : https://jordanvt18.github.io/vivir-activo-ec/
     origen        : rama 'gh-pages', ruta '/'
     https forzado : TRUE
-    build         : built (commit 463800bca0)
+    build         : built (commit 6a10a92417)
 
 [3] CONTENIDO PUBLICADO vs ARTEFACTO EN EL REPOSITORIO
-    index.html                   IDENTICO    19 944 B  f96405625816
-    styles.css                   IDENTICO    27 879 B  a9d50590cfec
+    index.html                   IDENTICO    23 541 B  e39915f687d0
+    styles.css                   IDENTICO    30 603 B  d56901e43b83
     app.js                       IDENTICO    31 655 B  c8fee91f2bf5
     data/indicadores.json        IDENTICO   194 716 B  482355bbdee1
     data/cantones.geojson        IDENTICO  1 139 716 B  76f7db9fdfc4
@@ -41,7 +41,7 @@ package 'sf' was built under R version 4.4.2
     intentos: 1
 
 [4] LA APLICACION RESPONDE
-    HTTP 200, 19765 bytes
+    HTTP 200, 23320 bytes
     marcador titulo       : TRUE
     marcador mapa         : TRUE
     marcador js           : TRUE
