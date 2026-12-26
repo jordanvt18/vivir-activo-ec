@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Vivir Activo EC — ¿Dónde vivir en Ecuador? Índice de Habitabilidad Activa</title>
-<meta name="description" content="Explorador interactivo del Índice de Habitabilidad Activa por cantón en Ecuador. Movilidad activa, deporte, naturaleza, acceso a salud y educación, servicios y contexto socioeconómico. Datos abiertos de INEC/OCHA, OpenStreetMap y HeiGIT." />
+<title>Vivir Activo EC — ¿Dónde vivir, entrenar e invertir en Ecuador? · Índice de Habitabilidad Activa</title>
+<meta name="description" content="Mapa interactivo del Índice de Habitabilidad Activa (IHA) de los 221 cantones de Ecuador: movilidad activa, deporte, naturaleza, acceso a salud y educación, servicios y contexto socioeconómico. Datos abiertos para decidir dónde vivir, entrenar o invertir." />
 <meta name="color-scheme" content="light" />
 <link rel="preconnect" href="https://unpkg.com" />
+<link rel="preconnect" href="https://server.arcgisonline.com" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 <link rel="stylesheet" href="./styles.css" />
@@ -15,7 +16,7 @@
 <meta name="theme-color" content="#f8f4ec" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Vivir Activo EC" />
-<meta property="og:title" content="Vivir Activo EC — ¿Dónde vivir en Ecuador?" />
+<meta property="og:title" content="Vivir Activo EC — ¿Dónde vivir, entrenar e invertir en Ecuador?" />
 <meta property="og:description" content="Índice de Habitabilidad Activa de 221 cantones: mapa interactivo con 22 indicadores de movilidad, deporte, naturaleza y acceso a servicios. Datos abiertos." />
 <meta property="og:url" content="https://jordanvt18.github.io/vivir-activo-ec/" />
 <meta property="og:image" content="https://jordanvt18.github.io/vivir-activo-ec/og-cover.png" />
@@ -34,9 +35,11 @@
 </head>
 <body>
 
+<a class="salto" href="#explorador">Saltar al explorador</a>
+
 <header class="cabecera">
   <div class="cabecera-inner">
-    <div class="marca">
+    <a class="marca" href="#inicio" aria-label="Vivir Activo EC — inicio">
       <span class="marca-simbolo" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="34" height="34">
           <circle cx="16" cy="16" r="14.5" fill="none" stroke="#1e3a5f" stroke-width="2"/>
@@ -45,133 +48,263 @@
           <circle cx="12" cy="11" r="2" fill="#7d8f69"/>
         </svg>
       </span>
-      <div>
-        <h1>Vivir Activo EC</h1>
-        <p class="lema">Dónde es más fácil vivir una vida cotidiana activa, cantón por cantón.</p>
-      </div>
-    </div>
+      <span class="marca-texto">
+        <span class="marca-nombre">Vivir Activo EC</span>
+        <span class="lema">Índice de Habitabilidad Activa · Ecuador</span>
+      </span>
+    </a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#explorador">Explorar</a>
+      <a href="#ranking">Ranking</a>
+      <a href="#para-quien">Para quién</a>
+      <a href="#metodologia">Metodología</a>
+    </nav>
     <div class="cabecera-meta" id="cabecera-meta">
-      <span class="chip chip-acento">IHA v1.0</span>
-      <span class="chip">221 cantones · 24 provincias</span>
-      <span class="chip" id="chip-verde">Sin datos personales</span>
+      <span class="chip chip-acento" id="chip-version">IHA v1.0</span>
+      <span class="chip" id="chip-cobertura">221 cantones · 24 provincias</span>
     </div>
   </div>
 </header>
 
-<main class="diseno">
+<main id="inicio">
 
-  <div id="cargando" class="aviso" role="status" aria-live="polite">Cargando el índice…</div>
-  <noscript><p class="aviso">Este explorador necesita JavaScript. Los datos crudos están en <a href="./data/iha_cantones.csv">iha_cantones.csv</a>.</p></noscript>
-
-  <!-- ------------------------- Panel lateral ------------------------- -->
-  <aside class="lateral" id="lateral">
-
-    <section class="tarjeta">
-      <h2>1 · Elige dónde mirar</h2>
-      <label class="campo">
-        <span>Provincia</span>
-        <select id="sel-provincia"></select>
-      </label>
-      <label class="campo">
-        <span>Cantón</span>
-        <select id="sel-canton"></select>
-      </label>
-      <p class="pista" id="pista-filtro">Estás viendo todo el Ecuador.</p>
-    </section>
-
-    <section class="tarjeta">
-      <h2>2 · Qué pintar en el mapa</h2>
-      <label class="campo">
-        <span>Indicador</span>
-        <select id="sel-indicador"></select>
-      </label>
-      <div class="escala" id="escala">
-        <div class="escala-barra" id="escala-barra"></div>
-        <div class="escala-extremos">
-          <span id="escala-min">—</span>
-          <span id="escala-max">—</span>
-        </div>
-        <p class="escala-titulo" id="escala-titulo"></p>
-      </div>
-      <p class="aviso" id="aviso-sin-datos">
-        Los cantones en gris no tienen datos suficientes. No son un cero: no se midieron.
+  <!-- ------------------------------ Portada ------------------------------ -->
+  <div class="hero-fondo">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="antetitulo">Índice de Habitabilidad Activa · 221 cantones · datos abiertos</p>
+      <h1>¿Dónde la vida <em>se mueve</em> mejor?</h1>
+      <p class="hero-bajada">
+        Un número de 0 a 100 para cada cantón de Ecuador: cuánto te acerca a moverte a pie o en bici,
+        a entrenar, a estar cerca del verde, de los servicios y de una vida más próspera.
+        Para quien busca <b>dónde vivir</b>, <b>dónde entrenar</b> o <b>dónde invertir</b>.
       </p>
-    </section>
-
-    <section class="tarjeta" id="tarjeta-explica">
-      <h2>Qué significa</h2>
-      <p class="explica" id="explica-indicador">—</p>
-    </section>
-
-    <section class="tarjeta colapsable" id="tarjeta-como">
-      <h2 class="plegable" data-objetivo="cuerpo-como">Cómo leer este mapa <span class="flecha">▾</span></h2>
-      <div class="cuerpo" id="cuerpo-como">
-        <ol class="pasos">
-          <li>Elige una <b>provincia</b> y, si quieres afinar, un <b>cantón</b>. La lista de cantones se actualiza sola con los cantones de esa provincia.</li>
-          <li>Elige qué quieres comparar en <b>Qué pintar en el mapa</b>: el índice general o una de sus seis dimensiones.</li>
-          <li>El color se recalcula siempre <b>entre los cantones visibles</b>. Si ves todo el país comparas contra el país; si ves una provincia, comparas dentro de ella.</li>
-          <li>Pasa el mouse por un cantón para ver su ficha, o haz clic para fijarla abajo.</li>
-          <li>Los valores <b>no son notas absolutas</b>. La nota depende del grupo contra el que se compara.</li>
-        </ol>
+      <div class="hero-acciones">
+        <a class="boton boton-lg" href="#explorador">Explorar el mapa</a>
+        <a class="boton boton-fantasma boton-lg" href="#ranking">Ver el ranking</a>
       </div>
-    </section>
+      <ul class="hero-garantias">
+        <li>Datos abiertos: OSM · INEC/OCHA · HeiGIT</li>
+        <li>Metodología auditable</li>
+        <li>Sin datos personales</li>
+      </ul>
+    </div>
+    <aside class="hero-panel" aria-label="Podio del Índice de Habitabilidad Activa">
+      <p class="panel-rotulo">El podio del IHA</p>
+      <ol class="podio" id="podio"></ol>
+      <p class="panel-pie">Nota de 0 a 100 · promedio ponderado de 6 dimensiones y 22 indicadores</p>
+    </aside>
+  </section>
+  </div>
 
-    <section class="tarjeta colapsable" id="tarjeta-limites">
-      <h2 class="plegable" data-objetivo="cuerpo-limites">Límites de este análisis <span class="flecha">▾</span></h2>
-      <div class="cuerpo" id="cuerpo-limites">
-        <ul class="lista-aviso">
-          <li>Mide <b>oportunidad de vida activa y acceso</b>. No mide vivienda, empleo, seguridad ni calidad de los servicios.</li>
-          <li>OpenStreetMap refleja <b>infraestructura mapeada</b>: un cantón con buena infraestructura sin mapear aparece penalizado.</li>
-          <li>No usamos el heatmap ni datos individuales de <b>Strava</b>. Strava Metro exige un acuerdo de uso; el conector está implementado pero sin licencia el indicador queda en "no disponible".</li>
-          <li>Los tiempos de acceso son estimaciones de viaje <b>en auto</b>, no mediciones de tráfico real.</li>
-          <li>Esto <b>no es asesoría inmobiliaria, legal ni financiera</b>. Es una herramienta de exploración de datos abiertos.</li>
-        </ul>
-      </div>
-    </section>
+  <!-- ------------------------------ Cifras ------------------------------- -->
+  <section class="cifras" aria-label="Cifras clave">
+    <div class="cifra"><strong>221</strong><span>cantones analizados</span></div>
+    <div class="cifra"><strong>24</strong><span>provincias cubiertas</span></div>
+    <div class="cifra"><strong>22</strong><span>indicadores</span></div>
+    <div class="cifra"><strong>6</strong><span>dimensiones del índice</span></div>
+  </section>
 
-  </aside>
+  <!-- ---------------------------- Para quién ----------------------------- -->
+  <section class="seccion" id="para-quien">
+    <div class="seccion-cabecera">
+      <p class="seccion-num">01 — Para quién</p>
+      <h2 class="seccion-titulo">Tres formas de leer este mapa</h2>
+      <p class="seccion-bajada">El IHA no es una nota abstracta: responde preguntas concretas de quien se muda, entrena o invierte.</p>
+    </div>
+    <div class="publicos">
+      <article class="publico publico-deporte">
+        <span class="publico-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17l4-8h5l4 8M12 17l-2.5-9M9.5 9h5M14 9l1.5-3"/></svg>
+        </span>
+        <span class="publico-etiqueta">Deporte y vida activa</span>
+        <h3>Si haces deporte</h3>
+        <p>Ciclovías, red peatonal y senderos por habitante; canchas, gimnasios, piscinas y parques. Mira qué cantones te lo ponen fácil para entrenar todos los días.</p>
+        <a class="enlace-flecha" href="?indicador=D1_movilidad_activa#explorador">Ver movilidad activa <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="publico publico-vivir">
+        <span class="publico-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>
+        </span>
+        <span class="publico-etiqueta">Dónde vivir</span>
+        <h3>Si buscas un cantón para vivir</h3>
+        <p>Hospital, atención primaria y escuela a 30 minutos o menos; servicios y vida cotidiana a mano; menos pobreza y desigualdad.</p>
+        <a class="enlace-flecha" href="?indicador=D4_acceso_salud_educacion#explorador">Ver acceso a servicios <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="publico publico-invertir">
+        <span class="publico-icono" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6M20 16V6"/></svg>
+        </span>
+        <span class="publico-etiqueta">Inversión inmobiliaria</span>
+        <h3>Si inviertes en vivienda</h3>
+        <p>Dónde hay demanda (población, densidad) y dónde falta desarrollo (brechas del índice). Una lectura con datos abiertos para mirar oportunidades con perspectiva.</p>
+        <a class="enlace-flecha" href="#ranking">Ver la lectura para invertir <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </section>
 
-  <!-- ------------------------- Columna principal ------------------------- -->
-  <section class="principal">
-
-    <div class="mapa-envoltorio">
-      <div id="mapa" role="application" aria-label="Mapa coroplético de cantones de Ecuador"></div>
-      <div class="mapa-controles">
-        <button id="btn-pais" class="boton">Ver todo el país</button>
-        <button id="btn-reset" class="boton boton-suave">Limpiar búsqueda</button>
-      </div>
+  <!-- ----------------------------- Explorador ---------------------------- -->
+  <section class="seccion" id="explorador">
+    <div class="seccion-cabecera">
+      <p class="seccion-num">02 — Explorador</p>
+      <h2 class="seccion-titulo">Elige un cantón y mira.</h2>
+      <p class="seccion-bajada">Filtra por provincia y cantón, cambia el indicador y compara. El color se recalcula entre los cantones visibles.</p>
     </div>
 
-    <div class="rejilla-resumen">
-      <div class="ficha">
-        <span class="ficha-rotulo" id="ficha-rotulo">Promedio de lo visible</span>
-        <span class="ficha-valor" id="ficha-valor">—</span>
-        <span class="ficha-extra" id="ficha-extra">—</span>
-      </div>
-      <div class="ficha-panel" id="detalle-panel">
-        <table class="tabla-detalle"><tbody id="detalle-cuerpo"></tbody></table>
-      </div>
-    </div>
+    <div id="cargando" class="aviso" role="status" aria-live="polite">Cargando el índice…</div>
+    <noscript><p class="aviso">Este explorador necesita JavaScript. Los datos crudos están en <a href="./data/iha_cantones.csv">iha_cantones.csv</a>.</p></noscript>
 
-    <section class="tarjeta tabla-tarjeta">
-      <div class="tabla-cabecera">
-        <h2 id="tabla-titulo">Todos los cantones visibles</h2>
-        <div class="tabla-acciones">
-          <input type="search" id="buscar" placeholder="Buscar cantón o provincia…" />
-          <button id="btn-csv" class="boton boton-suave">Descargar CSV</button>
+    <div class="diseno">
+
+      <!-- ------------------------- Panel lateral ------------------------- -->
+      <aside class="lateral" id="lateral">
+
+        <section class="tarjeta">
+          <h2>1 · Elige dónde mirar</h2>
+          <label class="campo">
+            <span>Provincia</span>
+            <select id="sel-provincia"></select>
+          </label>
+          <label class="campo">
+            <span>Cantón</span>
+            <select id="sel-canton"></select>
+          </label>
+          <p class="pista" id="pista-filtro">Estás viendo todo el Ecuador.</p>
+        </section>
+
+        <section class="tarjeta">
+          <h2>2 · Qué pintar en el mapa</h2>
+          <label class="campo">
+            <span>Indicador</span>
+            <select id="sel-indicador"></select>
+          </label>
+          <div class="escala" id="escala">
+            <div class="escala-barra" id="escala-barra"></div>
+            <div class="escala-extremos">
+              <span id="escala-min">—</span>
+              <span id="escala-max">—</span>
+            </div>
+            <p class="escala-titulo" id="escala-titulo"></p>
+          </div>
+          <p class="aviso" id="aviso-sin-datos">
+            Los cantones en gris no tienen datos suficientes. No son un cero: no se midieron.
+          </p>
+        </section>
+
+        <section class="tarjeta" id="tarjeta-explica">
+          <h2>Qué significa</h2>
+          <p class="explica" id="explica-indicador">—</p>
+        </section>
+
+        <section class="tarjeta colapsable" id="tarjeta-como">
+          <h2 class="plegable" data-objetivo="cuerpo-como">Cómo leer este mapa <span class="flecha">▾</span></h2>
+          <div class="cuerpo" id="cuerpo-como">
+            <ol class="pasos">
+              <li>Elige una <b>provincia</b> y, si quieres afinar, un <b>cantón</b>. La lista de cantones se actualiza sola con los cantones de esa provincia.</li>
+              <li>Elige qué quieres comparar en <b>Qué pintar en el mapa</b>: el índice general o una de sus seis dimensiones.</li>
+              <li>El color se recalcula siempre <b>entre los cantones visibles</b>. Si ves todo el país comparas contra el país; si ves una provincia, comparas dentro de ella.</li>
+              <li>Pasa el mouse por un cantón para ver su ficha, o haz clic para fijarla abajo.</li>
+              <li>Los valores <b>no son notas absolutas</b>. La nota depende del grupo contra el que se compara.</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="tarjeta colapsable" id="tarjeta-limites">
+          <h2 class="plegable" data-objetivo="cuerpo-limites">Límites de este análisis <span class="flecha">▾</span></h2>
+          <div class="cuerpo" id="cuerpo-limites">
+            <ul class="lista-aviso">
+              <li>Mide <b>oportunidad de vida activa y acceso</b>. No mide vivienda, empleo, seguridad ni calidad de los servicios.</li>
+              <li>OpenStreetMap refleja <b>infraestructura mapeada</b>: un cantón con buena infraestructura sin mapear aparece penalizado.</li>
+              <li>No usamos el heatmap ni datos individuales de <b>Strava</b>. Strava Metro exige un acuerdo de uso; el conector está implementado pero sin licencia el indicador queda en "no disponible".</li>
+              <li>Los tiempos de acceso son estimaciones de viaje <b>en auto</b>, no mediciones de tráfico real.</li>
+              <li>Esto <b>no es asesoría inmobiliaria, legal ni financiera</b>. Es una herramienta de exploración de datos abiertos.</li>
+            </ul>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- ------------------------- Columna principal ------------------------- -->
+      <section class="principal">
+
+        <div class="mapa-envoltorio">
+          <div id="mapa" role="application" aria-label="Mapa coroplético de cantones de Ecuador"></div>
+          <div class="mapa-controles">
+            <button id="btn-pais" class="boton">Ver todo el país</button>
+            <button id="btn-reset" class="boton boton-suave">Limpiar búsqueda</button>
+          </div>
         </div>
-      </div>
-      <div class="tabla-scroll">
-        <table id="tabla">
-          <thead><tr id="tabla-cabeceras"></tr></thead>
-          <tbody id="tabla-cuerpo"></tbody>
-        </table>
-      </div>
-      <p class="vacio" id="tabla-vacio" role="status" hidden></p>
-      <p class="pista" id="tabla-pie"></p>
-    </section>
 
-    <section class="tarjeta colapsable">
+        <div class="rejilla-resumen">
+          <div class="ficha">
+            <span class="ficha-rotulo" id="ficha-rotulo">Promedio de lo visible</span>
+            <span class="ficha-valor" id="ficha-valor">—</span>
+            <span class="ficha-extra" id="ficha-extra">—</span>
+          </div>
+          <div class="ficha-panel" id="detalle-panel">
+            <table class="tabla-detalle"><tbody id="detalle-cuerpo"></tbody></table>
+          </div>
+        </div>
+
+        <section class="tarjeta tabla-tarjeta">
+          <div class="tabla-cabecera">
+            <h2 id="tabla-titulo">Todos los cantones visibles</h2>
+            <div class="tabla-acciones">
+              <input type="search" id="buscar" placeholder="Buscar cantón o provincia…" />
+              <button id="btn-csv" class="boton boton-suave">Descargar CSV</button>
+            </div>
+          </div>
+          <div class="tabla-scroll">
+            <table id="tabla">
+              <thead><tr id="tabla-cabeceras"></tr></thead>
+              <tbody id="tabla-cuerpo"></tbody>
+            </table>
+          </div>
+          <p class="vacio" id="tabla-vacio" role="status" hidden></p>
+          <p class="pista" id="tabla-pie"></p>
+        </section>
+
+      </section>
+    </div>
+  </section>
+
+  <!-- ------------------------------ Ranking ------------------------------ -->
+  <section class="seccion" id="ranking">
+    <div class="seccion-cabecera">
+      <p class="seccion-num">03 — Ranking y lecturas</p>
+      <h2 class="seccion-titulo">El país, en orden.</h2>
+      <p class="seccion-bajada">Diez cantones arriba y tres lecturas rápidas según lo que te importa. Haz clic para abrir su ficha en el explorador.</p>
+    </div>
+    <div class="ranking-grid">
+      <article class="tarjeta ranking-tarjeta">
+        <h3>Top 10 · Índice de Habitabilidad Activa</h3>
+        <ol class="ranking-lista" id="ranking-iha"></ol>
+      </article>
+      <article class="tarjeta ranking-tarjeta">
+        <h3>Para entrenar · Movilidad activa</h3>
+        <p class="ranking-nota">Ciclovías, red peatonal y senderos por habitante. El detalle está en la dimensión D1.</p>
+        <ol class="ranking-lista" id="ranking-d1"></ol>
+      </article>
+      <article class="tarjeta ranking-tarjeta">
+        <h3>Para entrenar · Deporte y recreación</h3>
+        <p class="ranking-nota">Canchas, gimnasios, piscinas, pistas y estadios por habitante (dimensión D2).</p>
+        <ol class="ranking-lista" id="ranking-d2"></ol>
+      </article>
+      <article class="tarjeta ranking-tarjeta">
+        <h3>Para invertir · Los más poblados y su IHA</h3>
+        <p class="ranking-nota">Dónde se concentra la población (tamaño de mercado) y cómo puntúa cada cantón en habitabilidad activa.</p>
+        <ol class="ranking-lista" id="ranking-pob"></ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- ------------------------------ Metodología ----------------------------- -->
+  <section class="seccion" id="metodologia">
+    <div class="seccion-cabecera">
+      <p class="seccion-num">04 — Metodología</p>
+      <h2 class="seccion-titulo">Cómo se calcula y de dónde sale.</h2>
+    </div>
+    <section class="tarjeta colapsable" id="tarjeta-metodo">
       <h2 class="plegable" data-objetivo="cuerpo-metodo">Metodología, fuentes y descarga de datos <span class="flecha">▾</span></h2>
       <div class="cuerpo" id="cuerpo-metodo">
         <p class="explica">
@@ -199,22 +332,25 @@
         <p class="pista" id="pie-version"></p>
       </div>
     </section>
-
   </section>
+
 </main>
 
 <footer class="pie">
-  <p>
-    Proyecto de datos abiertos sobre <b>dónde vivir en Ecuador</b> desde la actividad y el entorno construido.
-    Un proyecto de <a href="https://github.com/jordanvt18"><b>Jordan</b></a> ·
-    <a href="https://www.linkedin.com/in/jordanvillontorres">LinkedIn</a>.
-    Código y datos: <span id="pie-repo">repositorio</span>.
-  </p>
-  <p class="pie-aviso">
-    Uso de datos agregados exclusivamente. No se rastrea a ninguna persona ni se muestran datos identificables.
-    OpenStreetMap © colaboradores de OpenStreetMap (ODbL 1.0) · Límites: geoBoundaries (CC BY 3.0 IGO) ·
-    Población y pobreza: HDX / INEC · Accesibilidad: HeiGIT (CC BY 4.0).
-  </p>
+  <div class="pie-inner">
+    <p class="pie-titulo">Vivir Activo EC</p>
+    <p>
+      Proyecto de datos abiertos sobre <b>dónde vivir en Ecuador</b> desde la actividad y el entorno construido.
+      Un proyecto de <a href="https://github.com/jordanvt18"><b>Jordan</b></a> ·
+      <a href="https://www.linkedin.com/in/jordanvillontorres">LinkedIn</a>.
+      Código y datos: <span id="pie-repo">repositorio</span>.
+    </p>
+    <p class="pie-aviso">
+      Uso de datos agregados exclusivamente. No se rastrea a ninguna persona ni se muestran datos identificables.
+      OpenStreetMap © colaboradores de OpenStreetMap (ODbL 1.0) · Límites: geoBoundaries (CC BY 3.0 IGO) ·
+      Población y pobreza: HDX / INEC · Accesibilidad: HeiGIT (CC BY 4.0) · Mapa base: Esri.
+    </p>
+  </div>
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
