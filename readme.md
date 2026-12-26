@@ -43,7 +43,8 @@ que combina seis dimensiones medibles con datos abiertos.
 ## Sobre Strava: qué hicimos y qué no
 
 **No usamos datos de Strava.** Strava Metro —el producto agregado que usan los estudios de
-planificación— exige un **acuerdo de uso comercial** y no es un conjunto de datos abiertos.
+planificación— exige un **acuerdo de uso con Strava** (gratuito para agencias que planifican o
+mantienen infraestructura y para el programa académico) y no es un conjunto de datos abiertos.
 El heatmap global no puede usarse ni reconstruirse porque sus términos lo prohíben.
 
 En lugar de inventar un indicador "Strava" o de presentar un proxy como si fuera actividad real,
@@ -54,9 +55,15 @@ el proyecto hace tres cosas:
 2. **Documenta el sesgo** de los datos de actividad voluntaria (Strava sobra-representa a
    hombres, adultos y residentes urbanos de renta alta).
 3. **Deja el conector implementado y probado**: `R/05_strava_adapter.R` + `R/lib_strava.R`
-   leen un esquema agregado por cantón y lo incorporan como columnas informativas, sin tocar los
-   pesos del IHA. Si el proyecto consigue licencia, se integra sin reescribir nada.
+   leen un esquema agregado por cantón —o convierten una exportación cruda de Metroview
+   (Edge Counts: CSV + shapefile de edges) con `convertir_export_metro()`— y lo incorporan
+   como columnas informativas, sin tocar los pesos del IHA. Si el proyecto consigue licencia,
+   se integra sin reescribir nada.
    Ver [`docs/metodologia.md`](docs/metodologia.md#por-qué-no-hay-un-indicador-strava-directo).
+
+**¿Quieres ayudar a conseguir el dato?** La guía [`docs/strava_acceso.md`](docs/strava_acceso.md)
+explica las dos vías oficiales (Metro Partnership para organizaciones y el programa académico),
+qué se descarga de Metroview, cómo entra en el pipeline y trae un borrador de solicitud en inglés.
 
 ## Qué contiene
 

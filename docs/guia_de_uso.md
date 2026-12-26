@@ -130,6 +130,10 @@ Es una idea potente, pero conviene saber dos cosas antes de creerle a cualquier 
 Por eso este proyecto **mide la infraestructura y el acceso**, que sí son abiertos y no dependen de
 quién tiene la app instalada. Y por eso advertimos de esto tanto aquí como dentro del mapa.
 
+Si te interesa el dato de Strava: la guía [`strava_acceso.md`](strava_acceso.md) explica las dos
+vías oficiales para conseguir acceso (Metro Partnership para organizaciones y el programa académico),
+qué se descarga de Metroview y cómo se integraría sin tocar el IHA.
+
 ---
 
 ## 8. Preguntas frecuentes

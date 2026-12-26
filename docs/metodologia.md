@@ -344,10 +344,17 @@ Strava para planificación de infraestructura. Sus características relevantes:
    0101,152340,88990,63350,2025-Q4,
    ```
 
+   Además, `convertir_export_metro()` convierte una exportación cruda de Metroview (Edge Counts:
+   CSV + shapefile de edges) al esquema cantonal, asignando cada edge a su cantón por su punto
+   representativo.
+
    Con licencia, el adaptador produce `strava_actividad_total`, `strava_actividad_por_1000` y
    `strava_percentil` **como columnas aparte, sin tocar los pesos del IHA**, para que la
    comparación con esta metodología siga siendo válida. Sin licencia, el estado publicado es
    explícito: `no_disponible_sin_licencia` (`data/processed/strava_estado.json`).
+
+   Cómo se consigue el acceso (vías oficiales, exportación de Metroview y borrador de solicitud):
+   ver [`strava_acceso.md`](strava_acceso.md).
 
    El único fixture cargado en el repositorio es **sintético** y está marcado como tal dentro del
    propio archivo (columna `marca`) y en `tests/fixtures/LEEME.txt`.
