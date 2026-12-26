@@ -16,9 +16,19 @@
 #       consigue licencia de Strava Metro, el indicador de actividad real se
 #       incorpore sin reescribir nada.
 #
-# ESQUEMA ESPERADO (un CSV por periodo en data/external/strava_metro/):
-#   dpa_canton,actividad_total,ciclistas,peatones,periodo
-#   0101,152340,88990,63350,2025-Q4
+# DOS FORMAS DE SUMINISTRAR DATOS (siempre dentro de data/external/strava_metro/):
+#
+#   A) Exportacion cruda de Metroview "Edge Counts" descomprimida en
+#      data/external/strava_metro/export/: un CSV de conteos + el shapefile
+#      (.shp) o GeoJSON/GPKG de edges que trae el ZIP. Este script la convierte
+#      con convertir_export_metro() al esquema cantonal, la escribe como
+#      data/external/strava_metro/strava_metro_cantones.csv y la integra en la
+#      misma pasada.
+#
+#   B) CSV ya agregado por canton (uno o varios) directamente en
+#      data/external/strava_metro/, con el esquema:
+#        dpa_canton,actividad_total,ciclistas,peatones,periodo,marca
+#        0101,152340,88990,63350,2025-Q4,STRAVA_METRO
 #
 # Salidas:
 #   data/processed/strava_cantones.csv   (si hay datos licenciados)
@@ -73,6 +83,26 @@ estado <- list(
   datos_integrados = FALSE,
   pruebas = "tests/test_strava_adapter.R"
 )
+
+# --- Conversion opcional de una exportacion cruda de Metroview ------------
+# Si existe data/external/strava_metro/export/ con un CSV y la geometria de
+# edges, se convierte al esquema cantonal y se escribe strava_metro_cantones.csv
+# en la carpeta que lee leer_strava_dir(). Sin export, este bloque no hace nada
+# y el estado sigue siendo no_disponible_sin_licencia.
+DIR_EXPORT <- file.path(DIR_STRAVA, "export")
+archivos_export <- if (dir.exists(DIR_EXPORT)) {
+  list.files(DIR_EXPORT, pattern = "\\.(csv|shp|geojson|gpkg)$", ignore.case = TRUE)
+} else character(0)
+if (length(archivos_export)) {
+  message("[strava] exportacion cruda detectada en data/external/strava_metro/export/; convirtiendo...")
+  cantones_sf <- sf::st_read(P("data", "processed", "cantons.geojson"), quiet = TRUE)
+  agregado_metro <- convertir_export_metro(DIR_EXPORT, cantones_sf)
+  ruta_convertida <- file.path(DIR_STRAVA, "strava_metro_cantones.csv")
+  write_csv(agregado_metro, ruta_convertida)
+  estado$convertido_desde_export <- TRUE
+  estado$n_cantones_export <- nrow(agregado_metro)
+  message(sprintf("[strava] export convertido: %d cantones -> %s", nrow(agregado_metro), ruta_convertida))
+}
 
 lectura <- leer_strava_dir(DIR_STRAVA)
 if (!is.null(lectura$datos) && nrow(lectura$datos)) {
