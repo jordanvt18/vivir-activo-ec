@@ -200,7 +200,8 @@ server <- function(input, output, session) {
 
   output$mapa <- renderLeaflet({
     leaflet(options = leafletOptions(minZoom = 5)) |>
-      addProviderTiles("CartoDB.Positron") |>
+      # Esri Light Gray Canvas: sin API key (CartoDB.Positron ahora exige clave)
+      addProviderTiles(providers$Esri.WorldGrayCanvas) |>
       setView(lng = -78.5, lat = -1.3, zoom = 6)
   })
 

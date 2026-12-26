@@ -62,6 +62,37 @@ function fmtCorto(valor, ind) {
 const COLOR_ESTADO = { ok: 'e-ok', parcial: 'e-parcial', sin_datos: 'e-sindatos' };
 const TEXTO_ESTADO = { ok: 'Datos completos', parcial: 'Datos parciales', sin_datos: 'Sin datos' };
 
+// Nombres oficiales con tilde. La tabla de datos normaliza los nombres sin
+// acentos para emparejar fuentes; de cara al público restituimos la grafía
+// correcta de los casos más visibles (podio, ranking, ficha y tabla).
+const NOMBRES_TILDE = {
+  'Mejia': 'Mejía', 'Samborondon': 'Samborondón', 'Duran': 'Durán',
+  'Montufar': 'Montúfar', 'Manabi': 'Manabí', 'Los Rios': 'Los Ríos',
+  'Sucumbios': 'Sucumbíos', 'Alausi': 'Alausí', 'Biblian': 'Biblián',
+  'Macara': 'Macará', 'Gonzanama': 'Gonzanamá', 'Espindola': 'Espíndola',
+  'Marcabeli': 'Marcabelí', 'Quininde': 'Quinindé', 'Urcuqui': 'Urcuquí',
+  'Jaramijo': 'Jaramijó', 'Pajan': 'Paján', 'Santa Lucia': 'Santa Lucía'
+};
+function bonito(nombre) {
+  return NOMBRES_TILDE[nombre] || nombre;
+}
+function normalizarNombres(meta) {
+  meta.cantones.forEach(c => {
+    c.nombre = bonito(c.nombre);
+    c.prov_nombre = bonito(c.prov_nombre);
+  });
+  meta.provincias.forEach(p => { p.nombre = bonito(p.nombre); });
+  if (meta.geoProv) {
+    meta.geoProv.features.forEach(f => { f.properties.provincia = bonito(f.properties.provincia); });
+  }
+  if (meta.geoCant) {
+    meta.geoCant.features.forEach(f => {
+      f.properties.canton = bonito(f.properties.canton);
+      f.properties.provincia = bonito(f.properties.provincia);
+    });
+  }
+}
+
 /* ------------------------------- arranque ------------------------------- */
 
 Promise.all([
@@ -72,6 +103,9 @@ Promise.all([
   estado.datos = meta;
   estado.geoCant = geoCant;
   estado.geoProv = geoProv;
+  meta.geoCant = geoCant;
+  meta.geoProv = geoProv;
+  normalizarNombres(meta);
   estado.porDpa = new Map(meta.cantones.map(c => [c.dpa, c]));
   inicializar(meta, geoCant, geoProv);
 }).catch(err => {
@@ -84,8 +118,10 @@ Promise.all([
 function inicializar(meta, geoCant, geoProv) {
   document.getElementById('cargando')?.remove();
   // Encabezado y pie
-  if (meta.version_iha) document.querySelector('.chip-acento').textContent = meta.version_iha;
-  document.querySelectorAll('.chip')[1].textContent =
+  const chipVersion = document.getElementById('chip-version') || document.querySelector('.chip-acento');
+  if (chipVersion && meta.version_iha) chipVersion.textContent = meta.version_iha;
+  const chipCobertura = document.getElementById('chip-cobertura') || document.querySelectorAll('.chip')[1];
+  if (chipCobertura) chipCobertura.textContent =
     `${meta.cantones.length} cantones · ${meta.provincias.length} provincias`;
   if (meta.generado) {
     document.getElementById('pie-version').textContent =
@@ -168,6 +204,13 @@ function inicializar(meta, geoCant, geoProv) {
   }
 
   pintarFuentes(meta.fuentes || []);
+  pintarDescubrimientos(meta);
+  document.addEventListener('click', e => {
+    const a = e.target.closest ? e.target.closest('[data-ir-canton]') : null;
+    if (!a) return;
+    e.preventDefault();
+    irACanton(a.dataset.irCanton);
+  });
   reconstruirCantones();
   montarMapa(geoProv);
   refrescar();
@@ -198,9 +241,26 @@ let mapa, capaCantones, capaProvincias;
 function montarMapa(geoProv) {
   mapa = L.map('mapa', { zoomControl: true, minZoom: 5, maxZoom: 12, preferCanvas: true })
     .setView([-1.4, -78.4], 6);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-    attribution: '&copy; OpenStreetMap &copy; CARTO', subdomains: 'abcd', maxZoom: 19
+
+  // Mapa base SIN API key: Esri World Light Gray Base (Canvas) + etiquetas de
+  // referencia. Se retiró CARTO light_all porque ahora exige clave y devuelve
+  // un mosaico con el texto "API KEY REQUIRED".
+  const ATRIB_ESRI = '&copy; <a href="https://www.esri.com/" rel="noopener">Esri</a>, HERE, Garmin, ' +
+    '&copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap contributors</a>';
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    attribution: ATRIB_ESRI, maxZoom: 16
   }).addTo(mapa);
+
+  // Las etiquetas van en un panel propio por encima de los polígonos
+  // (overlayPane es z=400; este panel, z=450) para que sigan leyéndose.
+  mapa.createPane('etiquetas');
+  const paneEtiquetas = mapa.getPane('etiquetas');
+  paneEtiquetas.style.zIndex = 450;
+  paneEtiquetas.style.pointerEvents = 'none';
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+    pane: 'etiquetas', maxZoom: 16
+  }).addTo(mapa);
+
   capaCantones = L.geoJSON(null, {
     style: estiloCanton,
     onEachFeature: (f, layer) => {
@@ -552,4 +612,75 @@ function pintarFuentes(fuentes) {
   const tb = document.querySelector('#tabla-fuentes tbody');
   tb.innerHTML = fuentes.map(f => `<tr><td>${f.variable}</td><td>${f.fuente}</td>` +
     `<td>${f.licencia}</td><td>${f.fecha}</td><td>${f.unidad}</td></tr>`).join('');
+}
+
+/* --------------------- Portada: podio y lecturas ------------------------ */
+
+function n1(v) { return v === null || v === undefined || !isFinite(v) ? '—' : v.toFixed(1).replace('.', ','); }
+function n0(v) { return v === null || v === undefined || !isFinite(v) ? '—' : Math.round(v).toLocaleString('es-EC'); }
+
+function hrefCanton(c) { return `?provincia=${c.prov}&canton=${c.dpa}#explorador`; }
+
+function filaRanking(c, i, valor, sub) {
+  return `<li><a class="rk" href="${hrefCanton(c)}" data-ir-canton="${c.dpa}" title="Abrir ${c.nombre} en el explorador">` +
+    `<span class="rk-puesto">${i + 1}</span>` +
+    `<span class="rk-texto"><b>${c.nombre}</b><small>${sub}</small></span>` +
+    `<span class="rk-valor">${n1(valor)}</span></a></li>`;
+}
+
+function pintarDescubrimientos(meta) {
+  const cantones = meta.cantones;
+  const conIha = cantones.filter(c => c.v.IHA !== null && c.v.IHA !== undefined && isFinite(c.v.IHA))
+    .sort((a, b) => b.v.IHA - a.v.IHA);
+
+  // Podio de la portada (top 3 del IHA)
+  const podio = document.getElementById('podio');
+  if (podio) {
+    podio.innerHTML = conIha.slice(0, 3).map((c, i) =>
+      `<li><a href="${hrefCanton(c)}" data-ir-canton="${c.dpa}" title="Abrir ${c.nombre} en el explorador">` +
+      `<span class="podio-puesto">${i + 1}</span>` +
+      `<span class="podio-cuerpo">` +
+      `<span class="podio-linea"><span class="podio-nombre">${c.nombre}</span>` +
+      `<span class="podio-prov">${c.prov_nombre}</span>` +
+      `<span class="podio-nota">${n1(c.v.IHA)}</span></span>` +
+      `<span class="podio-barra"><span style="width:${Math.max(0, Math.min(100, c.v.IHA))}%"></span></span>` +
+      `</span></a></li>`).join('');
+  }
+
+  const topPor = (campo, n) => cantones
+    .filter(c => c.v[campo] !== null && c.v[campo] !== undefined && isFinite(c.v[campo]))
+    .sort((a, b) => b.v[campo] - a.v[campo]).slice(0, n);
+
+  const rkIha = document.getElementById('ranking-iha');
+  if (rkIha) rkIha.innerHTML = conIha.slice(0, 10)
+    .map((c, i) => filaRanking(c, i, c.v.IHA, c.prov_nombre)).join('');
+
+  const rkD1 = document.getElementById('ranking-d1');
+  if (rkD1) rkD1.innerHTML = topPor('D1_movilidad_activa', 10)
+    .map((c, i) => filaRanking(c, i, c.v.D1_movilidad_activa, c.prov_nombre)).join('');
+
+  const rkD2 = document.getElementById('ranking-d2');
+  if (rkD2) rkD2.innerHTML = topPor('D2_deporte_recreacion', 10)
+    .map((c, i) => filaRanking(c, i, c.v.D2_deporte_recreacion, c.prov_nombre)).join('');
+
+  const rkPob = document.getElementById('ranking-pob');
+  if (rkPob) rkPob.innerHTML = topPor('poblacion', 10)
+    .map((c, i) => filaRanking(c, i, c.v.IHA, `${c.prov_nombre} · ${n0(c.v.poblacion)} hab`)).join('');
+}
+
+// Lleva el explorador a un cantón (desde el podio, los rankings o cualquier
+// enlace con data-ir-canton) sin recargar la página.
+function irACanton(dpa) {
+  const c = estado.porDpa.get(dpa);
+  if (!c) return;
+  estado.provincia = c.prov;
+  estado.canton = dpa;
+  const selProv = document.getElementById('sel-provincia');
+  if (selProv) selProv.value = c.prov;
+  reconstruirCantones();
+  const selCanton = document.getElementById('sel-canton');
+  if (selCanton) selCanton.value = dpa;
+  refrescar();
+  const destino = document.getElementById('explorador');
+  if (destino) destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
