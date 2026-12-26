@@ -31,11 +31,12 @@ prov_geo <- st_read(file.path(ROOT, "data", "processed", "provinces.geojson"), q
 datos <- read_csv(file.path(ROOT, "data", "processed", "iha_cantones.csv"),
                   show_col_types = FALSE, progress = FALSE)
 
-# --- Paleta "cartografia calida de datos" (preset 02 Stamen Design) --------
-PAL_CALIDA  <- c("#f8f4ec", "#ecdfc6", "#dcbf95", "#c99a63", "#a9723f", "#7d4a2a", "#46281a")
-COL_ACENTO  <- "#1e3a5f"   # azul profundo
+# --- Paleta del mapa: rampa tonal azul Material 3 (Flutter) ----------------
+# 7 tonos uniformes en luminosidad (L* 93 -> 28), del azul claro al profundo.
+PAL_MAPA    <- c("#E4E9FF", "#C2CFFF", "#9CB5FF", "#719AFF", "#3F7DEE", "#0060C8", "#004095")
+COL_ACENTO  <- "#1e3a5f"   # azul profundo (borde al resaltar)
 COL_SALVIA  <- "#7d8f69"   # verde salvia
-COL_SINDATO <- "#b9b3a8"   # gris calido para "sin datos"
+COL_SINDATO <- "#B8BFC9"   # gris neutro frio para "sin datos"
 
 INDICADORES <- list(
   "Indice de Habitabilidad Activa (IHA)" = "IHA",
@@ -213,18 +214,18 @@ server <- function(input, output, session) {
 
     hay <- !is.na(g$valor_mapa)
     if (sum(hay) >= 2) {
-      pal <- colorNumeric(PAL_CALIDA, domain = range(g$valor_mapa[hay]), na.color = COL_SINDATO)
+      pal <- colorNumeric(PAL_MAPA, domain = range(g$valor_mapa[hay]), na.color = COL_SINDATO)
       fill <- pal(g$valor_mapa)
     } else if (sum(hay) == 1) {
-      fill <- ifelse(hay, PAL_CALIDA[7], COL_SINDATO)
-      pal <- function(x) rep(PAL_CALIDA[7], length(x))
+      fill <- ifelse(hay, PAL_MAPA[7], COL_SINDATO)
+      pal <- function(x) rep(PAL_MAPA[7], length(x))
     } else {
       fill <- rep(COL_SINDATO, nrow(g))
       pal <- function(x) rep(COL_SINDATO, length(x))
     }
 
     etiquetas <- sprintf(
-      "<div style='font-family:Segoe UI,sans-serif'><b>%s</b><br/><span style='color:#7d4a2a'>%s</span><br/>%s: <b>%s</b></div>",
+      "<div style='font-family:Segoe UI,sans-serif'><b>%s</b><br/><span style='color:#0060C8'>%s</span><br/>%s: <b>%s</b></div>",
       g$canton, g$provincia,
       names(INDICADORES)[match(ind, unlist(INDICADORES))],
       vapply(g$valor_mapa, fmt_num, character(1), indicador = ind))

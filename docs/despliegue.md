@@ -43,9 +43,9 @@ El sitio es **estático y sin dependencias remotas de datos**:
 
 | Archivo | Tamaño aproximado | Papel |
 |---|---|---|
-| `web/index.html` | 9 KB | Estructura y textos |
-| `web/styles.css` | 11 KB | Estilo «cartografía cálida de datos» |
-| `web/app.js` | 21 KB | Mapa, filtros encadenados, tabla |
+| `web/index.html` | 20 KB | Estructura y textos |
+| `web/styles.css` | 28 KB | Estilo editorial cálido; mapa con rampa azul tonal Material 3 |
+| `web/app.js` | 31 KB | Mapa, filtros encadenados, tabla |
 | `web/data/indicadores.json` | 190 KB | Catálogo y valores por cantón |
 | `web/data/cantones.geojson` | 1,3 MB | Límites cantonales simplificados |
 | `web/data/provincias.geojson` | 23 KB | Límites provinciales |
