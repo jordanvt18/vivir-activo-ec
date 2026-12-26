@@ -57,6 +57,7 @@
       <a href="#explorador">Explorar</a>
       <a href="#ranking">Ranking</a>
       <a href="#para-quien">Para quién</a>
+      <a href="#origen">Origen</a>
       <a href="#metodologia">Metodología</a>
     </nav>
     <div class="cabecera-meta" id="cabecera-meta">
@@ -215,7 +216,7 @@
             <ul class="lista-aviso">
               <li>Mide <b>oportunidad de vida activa y acceso</b>. No mide vivienda, empleo, seguridad ni calidad de los servicios.</li>
               <li>OpenStreetMap refleja <b>infraestructura mapeada</b>: un cantón con buena infraestructura sin mapear aparece penalizado.</li>
-              <li>No usamos el heatmap ni datos individuales de <b>Strava</b>. Strava Metro exige un acuerdo de uso; el conector está implementado pero sin licencia el indicador queda en "no disponible".</li>
+              <li>No usamos el heatmap ni datos individuales de <b>Strava</b>. Strava Metro exige un acuerdo de uso; el conector está implementado pero sin licencia el indicador queda en "no disponible". <a href="#origen">Ver el origen del proyecto</a>.</li>
               <li>Los tiempos de acceso son estimaciones de viaje <b>en auto</b>, no mediciones de tráfico real.</li>
               <li>Esto <b>no es asesoría inmobiliaria, legal ni financiera</b>. Es una herramienta de exploración de datos abiertos.</li>
             </ul>
@@ -298,10 +299,64 @@
     </div>
   </section>
 
+  <!-- ------------------------------- Origen -------------------------------- -->
+  <section class="seccion" id="origen">
+    <div class="seccion-cabecera">
+      <p class="seccion-num">04 — Origen</p>
+      <h2 class="seccion-titulo">Este proyecto nace de una pregunta de Strava.</h2>
+      <p class="seccion-bajada">
+        La idea de partida es la de los estudios que usan datos de actividad física
+        —Strava Metro y similares— para entender por dónde se mueve la gente. Así nació el
+        proyecto y así está hoy el acceso a esos datos.
+      </p>
+    </div>
+    <div class="origen-grid">
+      <article class="tarjeta origen-card">
+        <h3 class="origen-sub">De dónde viene la idea</h3>
+        <p>
+          Strava es la plataforma donde millones de personas registran a pie, en bici o corriendo
+          los recorridos que hacen cada día. Esa huella es la chispa del proyecto: si la gente ya
+          se mueve por un cantón, <b>¿qué le falta y qué le sobra para que moverse sea fácil y saludable?</b>
+        </p>
+        <p>
+          Pero esa huella no es un dato abierto. <b>Strava Metro</b>, el producto agregado y
+          anonimizado que usan los estudios de planificación, se entrega bajo acuerdo de uso y
+          está reservado a instituciones que planifican o mantienen infraestructura y a
+          investigadores académicos. El heatmap público no es una alternativa: sus términos
+          prohíben reconstruir datos desde él.
+        </p>
+        <p>
+          Mientras tanto, el IHA mide lo que sí es abierto y sostiene la actividad:
+          la <b>infraestructura</b> (OpenStreetMap), el <b>acceso</b> a servicios (HeiGIT)
+          y el <b>contexto</b> socioeconómico.
+        </p>
+      </article>
+      <aside class="origen-estado">
+        <p class="estado-kicker">Strava en este proyecto</p>
+        <p class="estado-chip">Datos de Strava Metro: pendientes de licencia</p>
+        <ul class="origen-lista">
+          <li>El <b>conector está implementado y probado</b>: <code>R/lib_strava.R</code> y
+            <code>R/05_strava_adapter.R</code> integran actividad total, ciclistas y peatones por
+            cantón —también desde exportaciones de Metroview— cuando exista dato licenciado.</li>
+          <li>El <b>estado es explícito</b>: <code>data/processed/strava_estado.json</code> dice
+            <code>no_disponible_sin_licencia</code>. Nada de proxies disfrazados de actividad real.</li>
+          <li>Si llega la licencia, se publica como <b>columnas aparte</b> (<code>strava_*</code>)
+            y no cambia los pesos del IHA v1.0.</li>
+          <li>El sesgo se documenta: Strava sobrerrepresenta a hombres, adultos y residentes
+            urbanos de renta media-alta.</li>
+        </ul>
+        <div class="origen-acciones">
+          <a class="boton boton-claro" href="https://metro.strava.com/" target="_blank" rel="noopener">Conocer Strava Metro</a>
+          <a class="enlace-claro" href="https://github.com/jordanvt18/vivir-activo-ec/blob/main/docs/strava_acceso.md" target="_blank" rel="noopener">Cómo se consigue el acceso <span aria-hidden="true">→</span></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
   <!-- ------------------------------ Metodología ----------------------------- -->
   <section class="seccion" id="metodologia">
     <div class="seccion-cabecera">
-      <p class="seccion-num">04 — Metodología</p>
+      <p class="seccion-num">05 — Metodología</p>
       <h2 class="seccion-titulo">Cómo se calcula y de dónde sale.</h2>
     </div>
     <section class="tarjeta colapsable" id="tarjeta-metodo">
@@ -344,6 +399,11 @@
       Un proyecto de <a href="https://github.com/jordanvt18"><b>Jordan</b></a> ·
       <a href="https://www.linkedin.com/in/jordanvillontorres">LinkedIn</a>.
       Código y datos: <span id="pie-repo">repositorio</span>.
+    </p>
+    <p class="pie-origen">
+      Origen: la idea nace de los análisis de movilidad activa con
+      <a href="https://metro.strava.com/" target="_blank" rel="noopener">Strava Metro</a>.
+      Este proyecto no usa datos de Strava; el porqué está en <a href="#origen">Origen</a>.
     </p>
     <p class="pie-aviso">
       Uso de datos agregados exclusivamente. No se rastrea a ninguna persona ni se muestran datos identificables.
